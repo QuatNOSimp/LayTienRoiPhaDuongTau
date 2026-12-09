@@ -1,0 +1,512 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <meta name="theme-color" content="#10173a" />
+    <title>LẤY TIỀN RỒI PHÁ ĐƯỜNG TÀU - Endless Runner 3D</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body data-state="LOADING">
+    <noscript
+      ><div class="noscript">
+        Trò chơi cần JavaScript để hoạt động. Vui lòng bật JavaScript.
+      </div></noscript
+    >
+
+    <div id="game-root">
+      <div id="canvas-wrap"></div>
+
+      <!-- Lớp hiệu ứng màn hình -->
+      <div id="vignette"></div>
+      <div id="grain"></div>
+      <div id="speed-fx"></div>
+      <div id="slowmo-fx">
+        <div id="slowmo-chip">
+          <i class="fa-solid fa-clock"></i> THỜI GIAN CHẬM ×0.15
+        </div>
+      </div>
+      <div id="flash-fx"></div>
+      <div id="fx-layer"></div>
+      <div id="cinema-bars"><span></span><span></span></div>
+      <div id="go-splash" class="hidden">CHẠY!</div>
+
+      <!-- LOADING -->
+      <section id="screen-loading" class="screen">
+        <div class="load-rails"><span></span><span></span></div>
+        <div class="load-logo">LẤY TIỀN<small>RỒI PHÁ</small>ĐƯỜNG TÀU</div>
+        <div class="load-bar"><div id="load-fill"></div></div>
+        <div id="load-status">Đang khởi động...</div>
+      </section>
+
+      <!-- LỖI -->
+      <section id="screen-error" class="screen hidden">
+        <div class="error-card">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+          <h2>KHÔNG THỂ KHỞI ĐỘNG GAME</h2>
+          <p id="error-msg">Đã xảy ra lỗi.</p>
+          <button type="button" id="btn-error-retry" class="btn btn-gold">
+            <i class="fa-solid fa-rotate-right"></i> THỬ LẠI
+          </button>
+        </div>
+      </section>
+
+      <!-- MENU CHÍNH -->
+      <section id="screen-menu" class="screen hidden">
+        <div class="menu-top">
+          <div class="chip chip-gold">
+            <i class="fa-solid fa-coins"></i> <span id="menu-wallet">0</span>
+          </div>
+          <div class="chip">
+            <i class="fa-solid fa-trophy"></i> Kỷ lục:
+            <span id="menu-best">0</span>
+          </div>
+          <div class="chip">
+            <i class="fa-solid fa-road"></i> Tổng:
+            <span id="menu-distance">0 m</span>
+          </div>
+        </div>
+        <div class="menu-center">
+          <div class="logo">
+            <span class="logo-l1">LẤY TIỀN</span>
+            <span class="logo-l2">RỒI PHÁ</span>
+            <span class="logo-l3">ĐƯỜNG TÀU</span>
+            <i class="fa-solid fa-train-subway logo-train"></i>
+            <i class="fa-solid fa-coins logo-coin c1"></i>
+            <i class="fa-solid fa-coins logo-coin c2"></i>
+            <i class="fa-solid fa-coins logo-coin c3"></i>
+          </div>
+          <div class="menu-sub">
+            ENDLESS RUNNER 3D &bull; THỬ THÁCH KIẾN THỨC
+          </div>
+          <button type="button" id="btn-play" class="btn btn-gold btn-big">
+            <i class="fa-solid fa-play"></i> PLAY
+          </button>
+          <div class="menu-row">
+            <button type="button" id="btn-shop" class="btn btn-magenta">
+              <i class="fa-solid fa-store"></i> SHOP
+            </button>
+            <button type="button" id="btn-settings" class="btn btn-cyan">
+              <i class="fa-solid fa-gear"></i> CÀI ĐẶT
+            </button>
+            <button type="button" id="btn-help" class="btn btn-ghost">
+              <i class="fa-solid fa-circle-question"></i> HƯỚNG DẪN
+            </button>
+          </div>
+        </div>
+        <div class="menu-bottom">
+          <div id="menu-tip">
+            <i class="fa-solid fa-lightbulb"></i> Nhấn Z để dùng ván trượt - chỉ
+            1 lần mỗi lượt!
+          </div>
+          <div class="menu-keys">
+            <span class="kbd">←→</span> chuyển làn
+            <span class="kbd">↑</span> nhảy <span class="kbd">↓</span> trượt
+            <span class="kbd">Z</span> ván trượt
+            <span class="kbd">ESC</span> tạm dừng
+          </div>
+        </div>
+      </section>
+
+      <!-- HUD -->
+      <div id="hud" class="hidden">
+        <div class="hud-left">
+          <div class="hud-score-box">
+            <div class="hud-label"><i class="fa-solid fa-star"></i> ĐIỂM</div>
+            <div id="hud-score">0</div>
+          </div>
+          <div class="chip hud-chip">
+            <i class="fa-solid fa-road"></i> <span id="hud-distance">0 m</span>
+          </div>
+          <div class="chip hud-chip">
+            <i class="fa-solid fa-gauge-high"></i>
+            <span id="hud-speed">50 km/h</span>
+          </div>
+          <div class="qcycle">
+            <div class="qcycle-head">
+              <i class="fa-solid fa-brain"></i>
+              <span id="qcycle-label">Câu hỏi sau 20s</span>
+            </div>
+            <div class="qcycle-bar"><div id="qcycle-fill"></div></div>
+          </div>
+        </div>
+        <div class="hud-right">
+          <div class="hud-btns">
+            <button
+              type="button"
+              id="btn-sound"
+              class="icon-btn"
+              aria-label="Bật tắt âm thanh"
+            >
+              <i id="icon-sound" class="fa-solid fa-volume-high"></i>
+            </button>
+            <button
+              type="button"
+              id="btn-pause"
+              class="icon-btn"
+              aria-label="Tạm dừng"
+            >
+              <i class="fa-solid fa-pause"></i>
+            </button>
+          </div>
+          <div class="chip chip-gold hud-chip" id="hud-coin-chip">
+            <i class="fa-solid fa-coins"></i> <span id="hud-coins">0</span>
+          </div>
+          <div class="chip hud-chip hud-wallet">
+            <i class="fa-solid fa-wallet"></i> <span id="hud-wallet">0</span>
+          </div>
+          <div id="skate-chip" class="power-chip ready">
+            <i class="fa-solid fa-shield-halved"></i>
+            <div class="power-info">
+              <span class="power-name"
+                >VÁN TRƯỢT <span class="kbd">Z</span></span
+              ><span id="skate-state">SẴN SÀNG</span>
+            </div>
+            <div class="power-bar"><div id="skate-bar-fill"></div></div>
+          </div>
+          <div id="magnet-chip" class="power-chip magnet hidden">
+            <i class="fa-solid fa-magnet"></i>
+            <div class="power-info">
+              <span class="power-name">NAM CHÂM</span
+              ><span id="magnet-state">ĐANG HÚT XU</span>
+            </div>
+            <div class="power-bar"><div id="magnet-bar-fill"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BẢNG CÂU HỎI -->
+      <div id="question-overlay" class="hidden">
+        <div id="question-panel">
+          <div class="q-timer"><div id="q-timer-fill"></div></div>
+          <div class="q-head">
+            <span class="q-badge"><i class="fa-solid fa-brain"></i></span>
+            <div class="q-headtext">
+              <div class="q-title">THỬ THÁCH KIẾN THỨC</div>
+              <div class="q-sub">
+                Trả lời đúng để tiếp tục - thưởng <b>+50 xu</b>
+              </div>
+            </div>
+            <div id="q-seconds">15</div>
+          </div>
+          <div id="q-text">Nội dung câu hỏi?</div>
+          <div id="q-answers">
+            <button type="button" class="answer-btn" data-i="0">
+              <span class="a-key k0">A</span><span class="a-text"></span>
+            </button>
+            <button type="button" class="answer-btn" data-i="1">
+              <span class="a-key k1">B</span><span class="a-text"></span>
+            </button>
+            <button type="button" class="answer-btn" data-i="2">
+              <span class="a-key k2">C</span><span class="a-text"></span>
+            </button>
+            <button type="button" class="answer-btn" data-i="3">
+              <span class="a-key k3">D</span><span class="a-text"></span>
+            </button>
+          </div>
+          <div id="q-result" class="hidden">
+            <div id="q-result-title"></div>
+            <div id="q-result-sub"></div>
+          </div>
+          <div id="q-countdown" class="hidden">
+            <span id="q-count-num">3</span
+            ><span class="q-count-label">Tiếp tục chạy...</span>
+          </div>
+          <div id="q-reward" class="hidden">
+            +50 <i class="fa-solid fa-coins"></i>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAUSE -->
+      <section id="screen-pause" class="screen hidden">
+        <div class="panel-card">
+          <h2 class="panel-title">
+            <i class="fa-solid fa-pause"></i> TẠM DỪNG
+          </h2>
+          <div class="pause-stats">
+            <div class="chip">
+              <i class="fa-solid fa-star"></i> <span id="pause-score">0</span>
+            </div>
+            <div class="chip">
+              <i class="fa-solid fa-road"></i>
+              <span id="pause-distance">0 m</span>
+            </div>
+          </div>
+          <button type="button" id="btn-resume" class="btn btn-gold btn-big">
+            <i class="fa-solid fa-play"></i> TIẾP TỤC
+          </button>
+          <button type="button" id="btn-restart-pause" class="btn btn-cyan">
+            <i class="fa-solid fa-rotate-right"></i> CHƠI LẠI
+          </button>
+          <button type="button" id="btn-settings-pause" class="btn btn-ghost">
+            <i class="fa-solid fa-gear"></i> CÀI ĐẶT
+          </button>
+          <button type="button" id="btn-menu-pause" class="btn btn-ghost">
+            <i class="fa-solid fa-house"></i> MÀN HÌNH CHÍNH
+          </button>
+        </div>
+      </section>
+
+      <!-- GAME OVER -->
+      <section id="screen-gameover" class="screen hidden">
+        <div class="panel-card over-card">
+          <div id="over-record" class="hidden">
+            <i class="fa-solid fa-crown"></i> KỶ LỤC MỚI!
+          </div>
+          <h2 class="over-title">GAME OVER</h2>
+          <div id="over-reason">Bạn đã va vào chướng ngại vật!</div>
+          <div class="over-grid">
+            <div class="over-stat">
+              <i class="fa-solid fa-star"></i><span class="os-label">ĐIỂM</span
+              ><span id="over-score" class="os-val">0</span>
+            </div>
+            <div class="over-stat">
+              <i class="fa-solid fa-road"></i
+              ><span class="os-label">QUÃNG ĐƯỜNG</span
+              ><span id="over-distance" class="os-val">0 m</span>
+            </div>
+            <div class="over-stat gold">
+              <i class="fa-solid fa-coins"></i
+              ><span class="os-label">XU NHẶT ĐƯỢC</span
+              ><span id="over-coins" class="os-val">0</span>
+            </div>
+            <div class="over-stat">
+              <i class="fa-solid fa-trophy"></i
+              ><span class="os-label">KỶ LỤC</span
+              ><span id="over-best" class="os-val">0</span>
+            </div>
+          </div>
+          <div class="over-btns">
+            <button type="button" id="btn-replay" class="btn btn-gold btn-big">
+              <i class="fa-solid fa-rotate-right"></i> CHƠI LẠI
+            </button>
+            <button type="button" id="btn-menu-over" class="btn btn-ghost">
+              <i class="fa-solid fa-house"></i> MENU
+            </button>
+          </div>
+          <div id="over-tip"></div>
+        </div>
+      </section>
+
+      <!-- SHOP -->
+      <section id="screen-shop" class="screen hidden">
+        <div class="shop-wrap">
+          <div class="shop-head">
+            <button type="button" id="btn-shop-back" class="btn btn-ghost">
+              <i class="fa-solid fa-arrow-left"></i> QUAY LẠI
+            </button>
+            <h2 class="shop-title">
+              <i class="fa-solid fa-store"></i> CỬA HÀNG NHÀ GA
+            </h2>
+            <div class="chip chip-gold shop-wallet">
+              <i class="fa-solid fa-coins"></i> <span id="shop-wallet">0</span>
+            </div>
+          </div>
+          <div id="shop-grid"></div>
+        </div>
+      </section>
+
+      <!-- SETTINGS -->
+      <div id="modal-settings" class="modal hidden">
+        <div class="modal-card">
+          <div class="modal-head">
+            <h3><i class="fa-solid fa-gear"></i> CÀI ĐẶT</h3>
+            <button
+              type="button"
+              id="btn-settings-close"
+              class="icon-btn"
+              aria-label="Đóng"
+            >
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
+          <div class="set-row">
+            <span
+              ><i class="fa-solid fa-volume-high"></i> Hiệu ứng âm thanh</span
+            ><label class="toggle"
+              ><input type="checkbox" id="set-sfx" /><span class="tg"></span
+            ></label>
+          </div>
+          <div class="set-row">
+            <span><i class="fa-solid fa-music"></i> Nhạc nền</span
+            ><label class="toggle"
+              ><input type="checkbox" id="set-music" /><span class="tg"></span
+            ></label>
+          </div>
+          <div class="set-row">
+            <span><i class="fa-solid fa-camera"></i> Rung camera</span
+            ><label class="toggle"
+              ><input type="checkbox" id="set-shake" /><span class="tg"></span
+            ></label>
+          </div>
+          <div class="set-row col">
+            <span
+              ><i class="fa-solid fa-wand-magic-sparkles"></i> Chất lượng đồ
+              họa</span
+            >
+            <div class="seg" id="set-quality">
+              <button type="button" data-q="low">THẤP</button
+              ><button type="button" data-q="medium">VỪA</button
+              ><button type="button" data-q="high">CAO</button>
+            </div>
+          </div>
+          <div class="set-row col">
+            <span
+              ><i class="fa-solid fa-video"></i> Khoảng cách camera:
+              <b id="camdist-val">7.4</b></span
+            >
+            <input
+              type="range"
+              id="set-camdist"
+              min="6.2"
+              max="9.6"
+              step="0.1"
+            />
+          </div>
+          <button
+            type="button"
+            id="btn-reset-data"
+            class="btn btn-danger btn-sm"
+          >
+            <i class="fa-solid fa-trash"></i> XÓA TOÀN BỘ DỮ LIỆU
+          </button>
+        </div>
+      </div>
+
+      <!-- HELP -->
+      <div id="modal-help" class="modal hidden">
+        <div class="modal-card help-card">
+          <div class="modal-head">
+            <h3><i class="fa-solid fa-circle-question"></i> HƯỚNG DẪN CHƠI</h3>
+            <button
+              type="button"
+              id="btn-help-close"
+              class="icon-btn"
+              aria-label="Đóng"
+            >
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
+          <div class="help-cols">
+            <div class="help-keys">
+              <h4><i class="fa-solid fa-keyboard"></i> Điều khiển</h4>
+              <div class="hk">
+                <span class="kbd">←</span><span class="kbd">A</span> Sang trái
+              </div>
+              <div class="hk">
+                <span class="kbd">→</span><span class="kbd">D</span> Sang phải
+              </div>
+              <div class="hk">
+                <span class="kbd">↑</span><span class="kbd">W</span
+                ><span class="kbd">Space</span> Nhảy
+              </div>
+              <div class="hk">
+                <span class="kbd">↓</span><span class="kbd">S</span> Trượt / rơi
+                nhanh
+              </div>
+              <div class="hk">
+                <span class="kbd">Z</span> Ván trượt (1 lần/lượt)
+              </div>
+              <div class="hk"><span class="kbd">ESC</span> Tạm dừng</div>
+              <p class="help-note">
+                <i class="fa-solid fa-hand-pointer"></i> Trên điện thoại: vuốt
+                trái / phải / lên / xuống hoặc dùng nút cảm ứng.
+              </p>
+            </div>
+            <div class="help-mech">
+              <div class="hm gold">
+                <i class="fa-solid fa-shield-halved"></i>
+                <div>
+                  <b>Ván trượt</b> - đỡ cho bạn 1 cú va chạm rồi vỡ. Mỗi lượt
+                  chỉ dùng được đúng 1 lần!
+                </div>
+              </div>
+              <div class="hm cyan">
+                <i class="fa-solid fa-brain"></i>
+                <div>
+                  <b>Câu hỏi</b> - mỗi 20 giây có 50% xuất hiện câu hỏi. Thời
+                  gian chậm lại ×0.15 nhưng bạn vẫn phải né chướng ngại vật! Trả
+                  lời sai hoặc hết 15 giây = thua.
+                </div>
+              </div>
+              <div class="hm magenta">
+                <i class="fa-solid fa-magnet"></i>
+                <div>
+                  <b>Nam châm</b> - nhặt trên đường ray để tự động hút xu trong
+                  vài giây.
+                </div>
+              </div>
+              <div class="hm lime">
+                <i class="fa-solid fa-coins"></i>
+                <div>
+                  <b>Xu</b> - cộng thẳng vào ví, dùng mua nâng cấp trong Shop.
+                  Nhảy qua rào thấp, trượt dưới biển treo, đổi làn né tàu!
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TOUCH -->
+      <div id="touch-controls">
+        <div class="tc-left">
+          <button
+            type="button"
+            id="t-left"
+            class="tc-btn"
+            aria-label="Sang trái"
+          >
+            <i class="fa-solid fa-arrow-left"></i>
+          </button>
+          <button
+            type="button"
+            id="t-right"
+            class="tc-btn"
+            aria-label="Sang phải"
+          >
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+        <div class="tc-right">
+          <button
+            type="button"
+            id="t-skate"
+            class="tc-btn tc-skate"
+            aria-label="Ván trượt"
+          >
+            <i class="fa-solid fa-shield-halved"></i>
+          </button>
+          <button type="button" id="t-jump" class="tc-btn" aria-label="Nhảy">
+            <i class="fa-solid fa-arrow-up"></i>
+          </button>
+          <button type="button" id="t-slide" class="tc-btn" aria-label="Trượt">
+            <i class="fa-solid fa-arrow-down"></i>
+          </button>
+        </div>
+      </div>
+
+      <div id="toasts"></div>
+    </div>
+
+    <script
+      src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"
+      onerror="window.__threePrimaryFailed = true"
+    ></script>
+    <script src="script.js"></script>
+  </body>
+</html>
